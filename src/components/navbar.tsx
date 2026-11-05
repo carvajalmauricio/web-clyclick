@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { ProductLink } from "@/components/product-link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -70,27 +71,27 @@ function NavDisclosure({ item }: { item: NavItem }) {
                   <ul className="mt-2 space-y-1">
                     {col.links.map((link) => (
                       <li key={link.href}>
-                        <Link
+                        <ProductLink
                           href={link.href}
                           onClick={() => setOpen(false)}
                           className="block rounded-lg px-2 py-2 text-sm hover:bg-sky-50"
                         >
                           {link.label}
-                        </Link>
+                        </ProductLink>
                       </li>
                     ))}
                   </ul>
                 </div>
               ))
             : item.children?.map((link) => (
-                <Link
+                <ProductLink
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
                   className="block rounded-lg px-3 py-3 text-sm hover:bg-sky-50"
                 >
                   {link.label}
-                </Link>
+                </ProductLink>
               ))}
         </div>
     </div>
@@ -196,26 +197,26 @@ export function Navbar() {
                     {col.label}
                   </Link>
                   {col.links.map((link) => (
-                    <Link
+                    <ProductLink
                       key={link.href}
                       href={link.href}
                       onClick={() => setOpen(false)}
                       className="block rounded-lg px-3 py-3 text-sm"
                     >
                       {link.label}
-                    </Link>
+                    </ProductLink>
                   ))}
                 </div>
               ))}
               {item.children?.map((link) => (
-                <Link
+                <ProductLink
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
                   className="ml-3 block px-3 py-3 text-sm"
                 >
                   {link.label}
-                </Link>
+                </ProductLink>
               ))}
             </div>
           ))}

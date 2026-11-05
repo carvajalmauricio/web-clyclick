@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProductLink } from "@/components/product-link";
 import Image from "next/image";
 import {
   Globe,
@@ -86,13 +87,13 @@ export function Niches() {
                   {p.benefit}
                 </p>
                 <p className="mt-6 font-semibold text-[#17212B]">{p.price}</p>
-                <Link
+                <ProductLink
                   href={`/${p.slug}`}
                   className="cta mt-5"
                   aria-label={`Conocer producto: ${p.name}`}
                 >
                   Conocer producto
-                </Link>
+                </ProductLink>
               </article>
             );
           })}

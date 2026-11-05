@@ -18,7 +18,7 @@ const paths = [
   "/doctorclick",
   "/ecommerce",
   "/faq",
-  "/mishkitap",
+  "/mishkitap/",
   "/nosotros",
   "/odontoclick",
   "/permuta",

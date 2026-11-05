@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { ProductLink } from "@/components/product-link";
 import { ArrowUpRight, Maximize2, Film, ImageIcon } from "lucide-react";
 import { projectMedia } from "@/lib/project-media";
 import { productMediaSlots } from "@/lib/media-slots";
@@ -44,13 +44,13 @@ export function ProjectShowcase({
             </p>
           </div>
           {!productSlug && (
-            <Link
+            <ProductLink
               href="/mishkitap"
               className="inline-flex min-h-12 items-center gap-2 font-semibold text-primary"
             >
               Conocer Mishkitap{" "}
               <ArrowUpRight aria-hidden="true" className="h-5 w-5" />
-            </Link>
+            </ProductLink>
           )}
         </div>
         <div className="mt-10 grid gap-8 lg:grid-cols-2">

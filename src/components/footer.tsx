@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProductLink } from "@/components/product-link";
 import Image from "next/image";
 import { products, site, wa } from "@/lib/site";
 
@@ -49,9 +50,9 @@ export function Footer() {
             <ul className="space-y-2 text-sm">
               {products.map((p) => (
                 <li key={p.slug}>
-                  <Link href={`/${p.slug}`} className="hover:text-white">
+                  <ProductLink href={`/${p.slug}`} className="hover:text-white">
                     {p.name}
-                  </Link>
+                  </ProductLink>
                 </li>
               ))}
             </ul>

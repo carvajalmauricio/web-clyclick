@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ProductLink } from "@/components/product-link";
 import Image from "next/image";
 import { useState } from "react";
 import {
@@ -216,7 +217,7 @@ export function Hero() {
                 </span>
               </div>
               {choice.slug === "mishkitap" ? (
-                <Link
+                <ProductLink
                   href="/mishkitap#capturas"
                   className="mt-4 block rounded-lg"
                   aria-label="Gestión del menú · ampliar captura de Mishkitap"
@@ -232,7 +233,7 @@ export function Hero() {
                   <span className="mt-2 block text-xs font-semibold text-primary">
                     Gestión del menú · ampliar captura →
                   </span>
-                </Link>
+                </ProductLink>
               ) : (
                 <ul className="mt-5 grid flex-1 content-center gap-2">
                   {choice.features.map((feature) => (
@@ -253,14 +254,14 @@ export function Hero() {
                 <p className="max-w-[15rem] text-sm font-semibold">
                   {product.price}
                 </p>
-                <Link
+                <ProductLink
                   href={`/${product.slug}`}
                   aria-label={`Ver producto: ${product.name}`}
                   className="hero-product-link inline-flex min-h-12 items-center gap-2 rounded-lg text-sm font-bold text-primary"
                 >
                   Ver producto{" "}
                   <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
-                </Link>
+                </ProductLink>
               </div>
             </div>
           </div>

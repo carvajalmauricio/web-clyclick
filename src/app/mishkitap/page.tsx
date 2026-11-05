@@ -75,7 +75,7 @@ const content = {
     },
     {
       title: "Consulta planes y disponibilidad",
-      text: "Solicita una demo o consulta el plan que necesitas. También puedes visitar mishkitap.app.",
+      text: "Solicita una demo o consulta el plan que necesitas.",
     },
   ],
 };
@@ -89,12 +89,6 @@ export default function Page() {
           href={wa("Hola, quiero consultar los planes de Mishkitap.")}
         >
           Consultar planes
-        </a>
-        <a
-          className="inline-flex min-h-12 items-center font-semibold text-primary"
-          href="https://mishkitap.app"
-        >
-          Visitar mishkitap.app →
         </a>
       </div>
     </>
