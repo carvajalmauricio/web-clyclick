@@ -88,8 +88,7 @@ export function Hero() {
             className="max-w-2xl font-display text-[clamp(2.25rem,4.15vw,4.1rem)] font-bold leading-[1.08] tracking-[-0.035em]"
           >
             Software y tecnología{" "}
-            <span className="text-[#FB923C]">para hacer crecer</span> tu negocio
-            en Ecuador.
+            <span className="text-[#FB923C]">para hacer crecer</span> tu negocio.
           </h1>
           <p className="mt-7 max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">
             Encuentra una solución para tu actividad: restaurantes,
