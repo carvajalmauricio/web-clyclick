@@ -23,7 +23,7 @@ const content = {
   ],
   sections: [
     {
-      title: "$1.100/año",
+      title: "Desde $1.100/año",
       text: "Renovación anual. Soporte por separado a $10/hora.",
     },
     {

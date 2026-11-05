@@ -132,7 +132,7 @@ export const products: Product[] = [
     name: "Ecommerce Click",
     tag: "Vender en línea",
     benefit: "Vende en línea con catálogo, pedidos y dashboard de tu negocio.",
-    price: "$1.100/año · soporte $10/hora",
+    price: "Desde $1.100/año · soporte $10/hora",
     icon: "ShoppingCart",
     keyword: "VENDER",
   },
