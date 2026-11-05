@@ -136,7 +136,7 @@ export function Footer() {
             {site.legalName} · RUC {site.ruc}
           </span>
           <span>
-            © {new Date().getFullYear()} Clyclick. Todos los derechos
+            © 2024 Clyclick. Todos los derechos
             reservados.
           </span>
         </div>
