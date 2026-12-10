@@ -69,12 +69,8 @@ export function Hero() {
   return (
     <section
       data-hero
-      className="hero-scene relative isolate overflow-hidden bg-[#071D2B] text-white"
+      className="hero-scene relative isolate overflow-hidden bg-sky-50 text-brand"
     >
-      <div
-        aria-hidden="true"
-        className="hero-wash pointer-events-none absolute inset-0"
-      />
       <div
         aria-hidden="true"
         className="hero-wordmark pointer-events-none absolute bottom-[-.12em] left-1/2 -translate-x-1/2 whitespace-nowrap font-display text-[21vw] font-bold leading-none"
@@ -88,9 +84,9 @@ export function Hero() {
             className="max-w-2xl font-display text-[clamp(2.25rem,4.15vw,4.1rem)] font-bold leading-[1.08] tracking-[-0.035em]"
           >
             Software y tecnología{" "}
-            <span className="text-[#FB923C]">para hacer crecer</span> tu negocio.
+            <span className="text-[#C96500]">para hacer crecer</span> tu negocio.
           </h1>
-          <p className="mt-7 max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">
+          <p className="mt-7 max-w-xl text-base leading-relaxed text-slate-700 sm:text-lg">
             Encuentra una solución para tu actividad: restaurantes,
             consultorios, tiendas y peluquerías. También creamos sitios web y te
             ayudamos a aplicar tecnología a tu negocio.
@@ -102,15 +98,15 @@ export function Hero() {
             </Link>
             <Link
               href="/contacto"
-              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/40 px-5 py-3 font-semibold text-white transition-colors hover:bg-white/10"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-sky-300 px-5 py-3 font-semibold text-brand transition-colors hover:bg-white"
             >
               Consultar mi proyecto{" "}
               <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
             </Link>
           </div>
-          <div className="mt-9 flex items-center gap-3 text-sm text-slate-200">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20">
-              <Check className="h-4 w-4 text-[#FB923C]" aria-hidden="true" />
+          <div className="mt-9 flex items-center gap-3 text-sm text-slate-700">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sky-300">
+              <Check className="h-4 w-4 text-orange-800" aria-hidden="true" />
             </span>
             <p>
               Más de 30 proyectos realizados.
@@ -148,7 +144,7 @@ export function Hero() {
             <circle cx="20" cy="95" r="5" fill="#FB923C" />
             <circle cx="545" cy="40" r="4" fill="#4C9CC3" />
           </svg>
-          <div className="hero-console relative rounded-[1.75rem] border border-[#83B4CF]/35 bg-[#0B2A3E]/95 p-4 shadow-[0_32px_100px_-30px_#000] sm:p-6">
+          <div className="hero-console relative rounded-[1.75rem] border border-[#83B4CF]/35 bg-[#0B2A3E]/95 p-4 text-white shadow-[0_32px_100px_-30px_#000] sm:p-6">
             <div className="mb-6 flex items-center justify-between gap-4 border-b border-white/15 pb-5">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
@@ -216,11 +212,7 @@ export function Hero() {
                 </span>
               </div>
               {choice.slug === "mishkitap" ? (
-                <ProductLink
-                  href="/mishkitap#capturas"
-                  className="mt-4 block rounded-lg"
-                  aria-label="Gestión del menú · ampliar captura de Mishkitap"
-                >
+                <figure className="mt-4">
                   <Image
                     src="/projects/mishkitap-menu.webp"
                     alt="Captura real publicada por Mishkitap: gestión del menú y sus categorías."
@@ -229,10 +221,10 @@ export function Hero() {
                     sizes="(min-width:1024px) 500px, 90vw"
                     className="max-h-40 w-full rounded-lg border border-slate-200 bg-white object-contain"
                   />
-                  <span className="mt-2 block text-xs font-semibold text-primary">
-                    Gestión del menú · ampliar captura →
-                  </span>
-                </ProductLink>
+                  <figcaption className="mt-2 text-xs font-semibold text-slate-600">
+                    Gestión del menú
+                  </figcaption>
+                </figure>
               ) : (
                 <ul className="mt-5 grid flex-1 content-center gap-2">
                   {choice.features.map((feature) => (

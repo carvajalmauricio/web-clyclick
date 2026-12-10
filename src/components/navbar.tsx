@@ -104,7 +104,7 @@ export function Navbar() {
   const trial = pathname.startsWith("/odontoclick");
   return (
     <header
-      className="sticky top-0 z-50 bg-brand text-white"
+      className="sticky top-1 z-50 mx-2 mt-1 rounded-2xl bg-brand text-white"
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {
           setOpen(false);
@@ -173,7 +173,7 @@ export function Navbar() {
         <nav
           id="mobile-menu"
           aria-label="Navegación móvil"
-          className="max-h-[calc(100svh-4rem)] overflow-y-auto border-t border-white/20 px-4 py-4 lg:hidden"
+          className="max-h-[calc(100svh-4.25rem)] overflow-y-auto rounded-b-2xl border-t border-white/20 px-4 py-4 lg:hidden"
         >
           {nav.map((item) => (
             <div key={item.label}>

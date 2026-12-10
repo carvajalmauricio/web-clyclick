@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
-import { ProjectShowcase } from "@/components/project-showcase";
 import { Clients } from "@/components/clients";
 import { Hero } from "@/components/hero";
 import {
@@ -12,6 +11,9 @@ import {
 } from "@/components/sections";
 
 export const metadata: Metadata = {
+  title: "Software para negocios en Ecuador | Clyclick",
+  description:
+    "Software para restaurantes y consultorios, diseño de páginas web y desarrollo a medida en Ecuador. Conoce las soluciones de Clyclick y agenda una demo.",
   alternates: { canonical: "/" },
 };
 
@@ -38,7 +40,6 @@ export default function Home() {
       />
       <Hero />
       <Niches />
-      <ProjectShowcase />
       <WhyClyclick />
       <Clients />
       <CustomDevBlock />

@@ -250,13 +250,7 @@ header .nav-disclosure-panel :where(a, button):focus-visible {
 }
 
 /* Homepage product explorer: short entrance motion, then a still interface. */
-.hero-wash {
-  background:
-    radial-gradient(ellipse at 82% 30%, #16496b 0%, transparent 55%),
-    radial-gradient(ellipse at 8% 100%, #1d3846 0%, transparent 60%);
-}
 .hero-wordmark {
-  color: #fff;
   opacity: 0.025;
 }
 .hero-workbench {
@@ -288,6 +282,9 @@ header .nav-disclosure-panel :where(a, button):focus-visible {
   transition: transform 0.2s;
 }
 .hero-scene :where(a, button):focus-visible {
+  outline-color: #0369a1;
+}
+.hero-scene .hero-console :where(a, button):focus-visible {
   outline-color: #fb923c;
 }
 .hero-scene .hero-product-panel a:focus-visible {
@@ -333,7 +330,6 @@ header .nav-disclosure-panel :where(a, button):focus-visible {
     animation: client-logo-float 4.8s ease-in-out infinite;
   }
 
-  .clients-track[data-paused="true"] .client-logo-float,
   .clients-track:focus-visible .client-logo-float {
     animation-play-state: paused;
   }
@@ -360,8 +356,22 @@ header .nav-disclosure-panel :where(a, button):focus-visible {
   left: clamp(1rem, calc(var(--client-anchor) - var(--message-start) - 0.5rem), calc(100% - 2rem));
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .client-message {
+    transition: margin-left 240ms ease-out;
+  }
+
+  .client-message-tail {
+    transition: left 240ms ease-out;
+  }
+}
+
 @media (min-width: 640px) {
   .client-message {
     --message-width: min(100cqw, 23rem);
+  }
+
+  .client-message:has([data-has-screenshot]) {
+    --message-width: min(100cqw, 42rem);
   }
 }

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { ProductPage } from "@/components/product-page";
 export const metadata: Metadata = {
-  title: "Páginas web para negocios desde $150 — Clyclick",
+  title: "Diseño de páginas web en Ecuador desde $150 | Clyclick",
   description:
-    "Desde $150 para una landing page o hasta tres páginas informativas, con llamadas a la acción. El alcance y precio final se acuerdan en la propuesta.",
+    "Diseñamos páginas web para negocios en Ecuador. Desde $150 para una landing page o hasta tres páginas informativas. Solicita una propuesta.",
   alternates: { canonical: "/websites" },
 };
 const content = {

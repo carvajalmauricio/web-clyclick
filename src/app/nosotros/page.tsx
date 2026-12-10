@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, MapPin } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { AboutImageCarousel } from "@/components/about-image-carousel";
 import { CalendlyPopupLink } from "@/components/calendly-popup-link";
-import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Nosotros — Clyclick, tecnología para negocios en Ecuador",
@@ -75,39 +74,17 @@ export default function Page() {
         </div>
       </section>
 
-      <section className="border-y border-border bg-secondary/60 py-20 sm:py-24">
+      <section className="border-y border-border bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <h2 className="text-center font-display text-3xl font-bold text-brand sm:text-4xl">
             Impulsado por Clyclick S.A.S.
           </h2>
-          <div className="mt-10 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-            <div className="flex min-h-64 flex-col justify-center rounded-3xl border border-sky-200 bg-sky-50 p-8">
-              <p className="font-display text-3xl font-bold text-brand">
-                CLYCLICK S.A.S.
-              </p>
-              <p className="mt-4 text-slate-600">
-                Software y tecnología para negocios en Ecuador.
-              </p>
-              <p className="mt-4 font-semibold text-primary">RUC {site.ruc}</p>
-            </div>
-            <div>
-              <p className="text-left text-lg leading-relaxed text-muted-foreground sm:text-justify">
-                Somos una empresa ecuatoriana que diseña, implementa y acompaña
-                soluciones digitales. Nuestro enfoque combina productos
-                especializados con servicios a medida para resolver problemas
-                reales de operación.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3 text-sm font-medium text-brand">
-                <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2">
-                  <MapPin className="h-4 w-4 text-teal" aria-hidden="true" />
-                  {site.cities}
-                </span>
-                <span className="rounded-full border border-border bg-background px-4 py-2">
-                  RUC {site.ruc}
-                </span>
-              </div>
-            </div>
-          </div>
+          <p className="mx-auto mt-6 max-w-3xl text-center text-lg leading-relaxed text-muted-foreground">
+            Somos una empresa ecuatoriana que diseña, implementa y acompaña
+            soluciones digitales. Nuestro enfoque combina productos
+            especializados con servicios a medida para resolver problemas
+            reales de operación.
+          </p>
         </div>
       </section>
 

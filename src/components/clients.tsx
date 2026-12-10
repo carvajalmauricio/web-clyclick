@@ -1,27 +1,75 @@
 "use client";
 
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { wa } from "@/lib/site";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { animate, AnimatePresence, motion } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 
 const clients = [
-  { logo: "c7-calisthenics", name: "C7 Calisthenics Project", description: "Entrenamiento de calistenia.", width: 208, height: 198 },
-  { logo: "quinta-maria-eugenia", name: "Quinta María Eugenia", description: "Conoce los servicios de la quinta.", width: 600, height: 600, fullBleed: true },
-  { logo: "dental", name: "Consultorio Dental", description: "Atención odontológica.", width: 561, height: 259 },
-  { logo: "carthings", name: "Carthings Ingeniería Automotriz", description: "Servicios de ingeniería automotriz.", width: 600, height: 600 },
-  { logo: "audifcontjl", name: "Audifcontjl Consultorio Integral", description: "Auditoría, finanzas, contabilidad y tributación.", width: 600, height: 600 },
-  { logo: "bid-go", name: "BID-GO", description: "Proyecto de subastas.", width: 400, height: 600 },
-  { logo: "river-paradise", name: "River Paradise Hostería", description: "Hostería y alojamiento.", width: 600, height: 600, fullBleed: true },
-  { logo: "club-fisioterapia", name: "FisioClub · Fisioterapia a Domicilio", description: "Servicio de fisioterapia a domicilio.", width: 468, height: 200, purple: true, href: "https://fisioclubquito.com/" },
-  { logo: "dra-ximena-rios", name: "Dra. Ximena Ríos", description: "Cirugía oftalmológica.", width: 296, height: 161, nameBelow: true },
+  { logo: "c7-calisthenics", name: "C7 Calisthenics Project", description: "Entrenamiento de calistenia.", width: 208, height: 198, href: "https://www.c7calisthenics.com/" },
+  {
+    logo: "quinta-maria-eugenia",
+    name: "Quinta María Eugenia",
+    description: "Mishki Tap, aplicación para la administración del restaurante.",
+    width: 600,
+    height: 600,
+    fullBleed: true,
+    screenshot: {
+      src: "/proyectos/quinta-maria-eugenia-menu.webp",
+      alt: "Menú de ceviches de Quinta María Eugenia en Mishki Tap",
+      width: 1533,
+      height: 652,
+    },
+  },
+  {
+    logo: "dental",
+    name: "JVDental",
+    description: "Aplicación para administración odontológica.",
+    width: 561,
+    height: 259,
+    screenshot: {
+      src: "/proyectos/jvdental-agenda.webp",
+      alt: "Vista de la agenda semanal en JVDental",
+      width: 1520,
+      height: 373,
+    },
+  },
+  { logo: "carthings", name: "Carthings Ingeniería Automotriz", description: "Desarrollo de perfil de negocio en Go Clyclick.", width: 600, height: 600, href: "https://go.clyclick.online/carthings" },
+  { logo: "audifcontjl", name: "Audifcontjl Consultorio Integral", description: "Digitalización de datos y creación de contenido con inteligencia artificial.", width: 600, height: 600 },
+  { logo: "bid-go", name: "BID-GO", description: "Aplicación de comercio electrónico para subastas en Estados Unidos, desarrollada para iOS y Android.", width: 400, height: 600, sitePending: true },
+  { logo: "river-paradise", name: "River Paradise Hostería", description: "Proveemos y damos mantenimiento a su infraestructura tecnológica.", width: 600, height: 600, fullBleed: true },
+  { logo: "club-fisioterapia", name: "FisioClub · Fisioterapia a Domicilio", description: "Desarrollamos su sitio web y proveemos su infraestructura tecnológica.", width: 468, height: 200, purple: true, href: "https://fisioclubquito.com/" },
+  { logo: "dra-ximena-rios", name: "Dra. Ximena Ríos", description: "Desarrollamos una aplicación para gestionar las citas de su consultorio.", width: 296, height: 161, nameBelow: true, href: "https://citas.draximenarios.com/" },
+  {
+    logo: "hugo-andres-sanchez",
+    name: "Hugo Andrés Sánchez · Ingeniero Civil",
+    description: "Digitalizamos sus datos y desarrollamos una solución a medida para generar documentos.",
+    width: 287,
+    height: 160,
+  },
 ];
 
 const controls = [
   { label: "Cliente anterior", direction: -1, Icon: ChevronLeft },
   { label: "Cliente siguiente", direction: 1, Icon: ChevronRight },
 ] as const;
+
+const advanceInterval = 3000;
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function subscribeToReducedMotion(onChange: () => void) {
+  const preference = window.matchMedia(reducedMotionQuery);
+  preference.addEventListener("change", onChange);
+  return () => preference.removeEventListener("change", onChange);
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia(reducedMotionQuery).matches;
+}
+
+function getServerReducedMotion() {
+  return false;
+}
 
 function move(list: HTMLUListElement | null, direction: -1 | 1) {
   const first = list?.children[0];
@@ -34,23 +82,41 @@ function move(list: HTMLUListElement | null, direction: -1 | 1) {
   const lastIndex = Math.round(end / step);
   const nextIndex = (index + direction + lastIndex + 1) % (lastIndex + 1);
   const left = nextIndex === lastIndex ? end : nextIndex * step;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const scrollSnapType = list.style.scrollSnapType;
+  list.style.scrollSnapType = "none";
 
-  list.scrollTo({ left, behavior: reducedMotion ? "instant" : "smooth" });
+  const animation = animate(list.scrollLeft, left, {
+    duration: 0.42,
+    ease: "easeInOut",
+    onUpdate: (position) => {
+      list.scrollLeft = position;
+    },
+    onComplete: () => {
+      list.style.scrollSnapType = scrollSnapType;
+    },
+  });
+
+  return () => {
+    animation.stop();
+    list.style.scrollSnapType = scrollSnapType;
+  };
 }
 
 export function Clients() {
   const track = useRef<HTMLUListElement>(null);
-  const details = useRef<HTMLDivElement>(null);
+  const interactiveContent = useRef<HTMLDivElement>(null);
   const nextAdvance = useRef(0);
-  const mouseInside = useRef(false);
+  const mouseOver = useRef(false);
+  const touchSelection = useRef<number | null>(null);
   const scrollTimer = useRef<number | undefined>(undefined);
-  const [allowReducedMotionAdvance, setAllowReducedMotionAdvance] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const stopScroll = useRef<(() => void) | undefined>(undefined);
   const [selected, setSelected] = useState<number | null>(null);
   const [position, setPosition] = useState({ first: 0, scroll: 0, step: 0, width: 0 });
-  const reducedMotion = useReducedMotion();
-  const playbackPaused = paused || (reducedMotion && !allowReducedMotionAdvance);
+  const reducedMotion = useSyncExternalStore(
+    subscribeToReducedMotion,
+    prefersReducedMotion,
+    getServerReducedMotion,
+  );
   const active = selected ?? position.first;
   const client = clients[active];
   const anchor = position.width
@@ -75,37 +141,50 @@ export function Clients() {
     observer.observe(list);
     return () => {
       observer.disconnect();
+      stopScroll.current?.();
       window.clearTimeout(scrollTimer.current);
     };
   }, []);
 
   useEffect(() => {
-    if (playbackPaused) return;
-    nextAdvance.current = Date.now() + 4000;
+    function dismissTouchSelection(event: PointerEvent) {
+      if (touchSelection.current === null || interactiveContent.current?.contains(event.target as Node)) return;
+      touchSelection.current = null;
+      nextAdvance.current = Date.now() + advanceInterval;
+      setSelected(null);
+    }
+
+    document.addEventListener("pointerdown", dismissTouchSelection);
+    nextAdvance.current = Date.now() + advanceInterval;
     const timer = window.setInterval(() => {
       const list = track.current;
       if (!list || document.hidden) return;
 
       const { top, bottom } = list.getBoundingClientRect();
-      const interacting = mouseInside.current || details.current?.querySelector(":focus-visible");
+      const interacting = mouseOver.current || touchSelection.current !== null ||
+        interactiveContent.current?.querySelector(":focus-visible");
       if (interacting || bottom <= 0 || top >= window.innerHeight) {
-        nextAdvance.current = Date.now() + 4000;
+        nextAdvance.current = Date.now() + advanceInterval;
         return;
       }
       if (Date.now() >= nextAdvance.current) {
-        nextAdvance.current = Date.now() + 4000;
-        move(list, 1);
+        nextAdvance.current = Date.now() + advanceInterval;
+        stopScroll.current?.();
+        stopScroll.current = move(list, 1);
       }
     }, 200);
 
-    return () => window.clearInterval(timer);
-  }, [playbackPaused]);
+    return () => {
+      document.removeEventListener("pointerdown", dismissTouchSelection);
+      window.clearInterval(timer);
+    };
+  }, []);
 
   return (
     <section
       id="clientes"
       aria-labelledby="clientes-titulo"
-      className="scroll-mt-24 bg-violet-50"
+      className="scroll-mt-24 bg-white"
     >
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <h2
@@ -115,34 +194,45 @@ export function Clients() {
           Algunos de nuestros clientes
         </h2>
         <div
-          ref={details}
+          ref={interactiveContent}
           onPointerEnter={(event) => {
-            if (event.pointerType === "mouse") mouseInside.current = true;
+            if (event.pointerType === "mouse") mouseOver.current = true;
           }}
           onPointerLeave={(event) => {
             if (event.pointerType !== "mouse") return;
-            mouseInside.current = false;
-            if (!event.currentTarget.querySelector(":focus-visible")) setSelected(null);
+            mouseOver.current = false;
+            nextAdvance.current = Date.now() + advanceInterval;
+            if (touchSelection.current === null && !event.currentTarget.querySelector(":focus-visible")) {
+              setSelected(null);
+            }
           }}
           onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) setSelected(null);
+            if (touchSelection.current === null && !event.currentTarget.contains(event.relatedTarget)) {
+              setSelected(null);
+            }
           }}
         >
           <ul
             ref={track}
             id="clientes-carrusel"
             tabIndex={0}
+            onPointerDown={() => stopScroll.current?.()}
             onScroll={(event) => {
               const list = event.currentTarget;
-              nextAdvance.current = Date.now() + 4000;
+              nextAdvance.current = Date.now() + advanceInterval;
               window.clearTimeout(scrollTimer.current);
               scrollTimer.current = window.setTimeout(() => {
-                setSelected(null);
+                scrollTimer.current = undefined;
+                const hoveredLogo = mouseOver.current ? list.querySelector("button:hover") : null;
+                const focusedLogo = list.querySelector("button:focus-visible");
+                const currentLogo = hoveredLogo ?? focusedLogo;
+                const currentIndex = Array.from(list.children).findIndex((item) => item.contains(currentLogo));
+                touchSelection.current = null;
+                setSelected(currentIndex >= 0 ? currentIndex : null);
                 updatePosition(list);
               }, 110);
             }}
             aria-label="Logos de clientes"
-            data-paused={playbackPaused}
             className="clients-track mt-8 grid snap-x snap-mandatory auto-cols-[33.333%] grid-flow-col overflow-x-auto rounded-2xl py-4 [scrollbar-width:none] lg:auto-cols-[20%]"
           >
             {clients.map(({ logo, name, width, height, fullBleed, purple, nameBelow }, index) => (
@@ -152,12 +242,22 @@ export function Clients() {
                   aria-label={name}
                   aria-pressed={active === index}
                   onPointerEnter={(event) => {
-                    if (event.pointerType === "mouse") setSelected(index);
+                    if (event.pointerType === "mouse" && scrollTimer.current === undefined) {
+                      setSelected(index);
+                    }
                   }}
                   onPointerDown={(event) => event.preventDefault()}
                   onFocus={() => setSelected(index)}
-                  onClick={() => {
-                    nextAdvance.current = Date.now() + 4000;
+                  onClick={(event) => {
+                    nextAdvance.current = Date.now() + advanceInterval;
+                    window.clearTimeout(scrollTimer.current);
+                    scrollTimer.current = undefined;
+                    if (track.current) updatePosition(track.current);
+                    if ("pointerType" in event.nativeEvent && event.nativeEvent.pointerType === "touch") {
+                      touchSelection.current = touchSelection.current === index ? null : index;
+                      setSelected(touchSelection.current);
+                      return;
+                    }
                     setSelected(index);
                   }}
                   className="aspect-square w-full max-w-44 rounded-full"
@@ -192,31 +292,57 @@ export function Clients() {
             ))}
           </ul>
           <div className="relative mt-3 grid min-h-36 [container-type:inline-size]">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={client.logo}
-                initial={{ height: 0 }}
-                animate={{ height: "auto" }}
-                exit={{ height: 0 }}
-                transition={{ duration: reducedMotion ? 0 : 0.44, ease: [0.45, 0, 0.25, 1] }}
-                style={{ "--client-anchor": `${anchor}cqw` } as CSSProperties}
-                className="client-message relative col-start-1 row-start-1 self-start overflow-hidden"
-              >
-                <div className="relative pt-3">
-                  <span aria-hidden="true" className="client-message-tail absolute top-1.5 size-4 rotate-45 border-l border-t border-violet-200 bg-white" />
-                  <div className="rounded-2xl border border-violet-200 bg-white px-5 py-3 text-brand">
-                    <p className="font-display font-bold">{client.name}</p>
-                    <p className="mt-1 text-sm text-slate-600">{client.description}</p>
-                    <a
-                      href={client.href ?? wa(`Hola, quisiera información sobre ${client.name}.`)}
-                      className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
-                    >
-                      {client.href ? "Ver sitio" : "Consultar por WhatsApp"} →
-                    </a>
-                  </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+            <div
+              style={{ "--client-anchor": `${anchor}cqw` } as CSSProperties}
+              className="client-message relative col-start-1 row-start-1 self-start pt-3"
+            >
+              <span aria-hidden="true" className="client-message-tail absolute top-1.5 size-4 rotate-45 border-l border-t border-violet-200 bg-white" />
+              <div className="rounded-2xl border border-violet-200 bg-white px-5 py-3 text-brand">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={client.logo}
+                    initial={{ height: 0 }}
+                    animate={{
+                      height: "auto",
+                      transition: { duration: reducedMotion ? 0.16 : 0.32, ease: "easeOut" },
+                    }}
+                    exit={{
+                      height: 0,
+                      transition: { duration: reducedMotion ? 0.2 : 0.4, ease: "easeInOut" },
+                    }}
+                    data-has-screenshot={client.screenshot ? true : undefined}
+                    className="overflow-hidden"
+                  >
+                      <p className="font-display font-bold">{client.name}</p>
+                      <p className="mt-1 text-sm text-slate-600">{client.description}</p>
+                      {client.href && (
+                        <a
+                          href={client.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
+                        >
+                          Ver sitio →
+                        </a>
+                      )}
+                      {client.sitePending && !client.href && (
+                        <button type="button" disabled className="mt-2 min-h-11 cursor-not-allowed text-sm font-semibold text-slate-600">
+                          Ir al sitio · Próximamente
+                        </button>
+                      )}
+                      {client.screenshot && (
+                        <Image
+                          src={client.screenshot.src}
+                          alt={client.screenshot.alt}
+                          width={client.screenshot.width}
+                          height={client.screenshot.height}
+                          className="mt-3 h-auto w-full rounded-lg border border-violet-100"
+                        />
+                      )}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
           </div>
         </div>
         <div className="mt-4 flex justify-center gap-3">
@@ -227,26 +353,17 @@ export function Clients() {
               aria-label={label}
               aria-controls="clientes-carrusel"
               onClick={() => {
-                nextAdvance.current = Date.now() + 4000;
-                move(track.current, direction);
+                nextAdvance.current = Date.now() + advanceInterval;
+                touchSelection.current = null;
+                setSelected(null);
+                stopScroll.current?.();
+                stopScroll.current = move(track.current, direction);
               }}
               className="inline-flex size-11 items-center justify-center rounded-full border border-violet-200 bg-white text-brand transition-colors hover:border-primary hover:bg-primary hover:text-white"
             >
               <Icon className="size-5" aria-hidden="true" />
             </button>
           ))}
-          <button
-            type="button"
-            aria-label={playbackPaused ? "Reanudar carrusel" : "Pausar carrusel"}
-            aria-controls="clientes-carrusel"
-            onClick={() => {
-              if (playbackPaused) setAllowReducedMotionAdvance(true);
-              setPaused(!playbackPaused);
-            }}
-            className="inline-flex size-11 items-center justify-center rounded-full border border-violet-200 bg-white text-brand transition-colors hover:border-primary hover:bg-primary hover:text-white"
-          >
-            {playbackPaused ? <Play className="size-5" aria-hidden="true" /> : <Pause className="size-5" aria-hidden="true" />}
-          </button>
         </div>
       </div>
     </section>
