@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
 import { ProjectShowcase } from "@/components/project-showcase";
+import { Clients } from "@/components/clients";
 import { Hero } from "@/components/hero";
 import {
   ProductGrid,
@@ -39,6 +40,7 @@ export default function Home() {
       <Niches />
       <ProjectShowcase />
       <WhyClyclick />
+      <Clients />
       <CustomDevBlock />
       <ProductGrid />
       <FinalCta />

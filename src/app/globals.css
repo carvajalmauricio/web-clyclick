@@ -321,3 +321,26 @@ header .nav-disclosure-panel :where(a, button):focus-visible {
     transform: none !important;
   }
 }
+
+@keyframes client-logo-float {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .client-logo-float {
+    animation: client-logo-float 4.8s ease-in-out infinite;
+  }
+
+  .clients-track[data-paused="true"] .client-logo-float,
+  .clients-track:focus-visible .client-logo-float {
+    animation-play-state: paused;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .clients-track:hover .client-logo-float {
+    animation-play-state: paused;
+  }
+}

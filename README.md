@@ -22,7 +22,7 @@ npm start
 
 `npm start` sirve `out/` en el puerto 3210 y admite rutas como `/mishkitap` con su archivo `.html`. El servidor incluido es para comprobaciones locales. El alojamiento de producción debe servir los archivos de `out/` con esa misma resolución de rutas. `next start` no sirve esta exportación.
 
-La compilación descarga las fuentes desde Google Fonts. Necesita acceso a `fonts.googleapis.com` y `fonts.gstatic.com`. Calendly tiene un enlace directo como alternativa al popup si su script no está disponible.
+Syne y Plus Jakarta Sans se incluyen en `src/app/fonts/` con sus licencias. Calendly tiene un enlace directo como alternativa al popup si su script no está disponible.
 
 ## Validación
 
