@@ -30,20 +30,27 @@ function move(list: HTMLUListElement | null, direction: -1 | 1) {
 
   const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
   const end = list.scrollWidth - list.clientWidth;
-  const atEdge = direction < 0 ? list.scrollLeft <= 1 : list.scrollLeft >= end - 1;
-  const left = atEdge ? (direction < 0 ? end : 0) : list.scrollLeft + direction * step;
+  const index = Math.round(list.scrollLeft / step);
+  const lastIndex = Math.round(end / step);
+  const nextIndex = (index + direction + lastIndex + 1) % (lastIndex + 1);
+  const left = nextIndex === lastIndex ? end : nextIndex * step;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  list.scrollTo({ left });
+  list.scrollTo({ left, behavior: reducedMotion ? "instant" : "smooth" });
 }
 
 export function Clients() {
   const track = useRef<HTMLUListElement>(null);
   const details = useRef<HTMLDivElement>(null);
   const nextAdvance = useRef(0);
+  const mouseInside = useRef(false);
+  const scrollTimer = useRef<number | undefined>(undefined);
+  const [allowReducedMotionAdvance, setAllowReducedMotionAdvance] = useState(false);
   const [paused, setPaused] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [position, setPosition] = useState({ first: 0, scroll: 0, step: 0, width: 0 });
   const reducedMotion = useReducedMotion();
+  const playbackPaused = paused || (reducedMotion && !allowReducedMotionAdvance);
   const active = selected ?? position.first;
   const client = clients[active];
   const anchor = position.width
@@ -66,22 +73,21 @@ export function Clients() {
     if (!list) return;
     const observer = new ResizeObserver(() => updatePosition(list));
     observer.observe(list);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(scrollTimer.current);
+    };
   }, []);
 
   useEffect(() => {
-    if (paused) return;
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const hover = window.matchMedia("(hover: hover)");
+    if (playbackPaused) return;
     nextAdvance.current = Date.now() + 4000;
     const timer = window.setInterval(() => {
       const list = track.current;
-      if (!list || document.hidden || reducedMotion.matches) return;
+      if (!list || document.hidden) return;
 
       const { top, bottom } = list.getBoundingClientRect();
-      const interacting = details.current?.matches(":focus-within") ||
-        (hover.matches && details.current?.matches(":hover"));
+      const interacting = mouseInside.current || details.current?.querySelector(":focus-visible");
       if (interacting || bottom <= 0 || top >= window.innerHeight) {
         nextAdvance.current = Date.now() + 4000;
         return;
@@ -93,7 +99,7 @@ export function Clients() {
     }, 200);
 
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, [playbackPaused]);
 
   return (
     <section
@@ -110,8 +116,13 @@ export function Clients() {
         </h2>
         <div
           ref={details}
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") mouseInside.current = true;
+          }}
           onPointerLeave={(event) => {
-            if (event.pointerType === "mouse" && !event.currentTarget.matches(":focus-within")) setSelected(null);
+            if (event.pointerType !== "mouse") return;
+            mouseInside.current = false;
+            if (!event.currentTarget.querySelector(":focus-visible")) setSelected(null);
           }}
           onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) setSelected(null);
@@ -122,13 +133,17 @@ export function Clients() {
             id="clientes-carrusel"
             tabIndex={0}
             onScroll={(event) => {
+              const list = event.currentTarget;
               nextAdvance.current = Date.now() + 4000;
-              setSelected(null);
-              updatePosition(event.currentTarget);
+              window.clearTimeout(scrollTimer.current);
+              scrollTimer.current = window.setTimeout(() => {
+                setSelected(null);
+                updatePosition(list);
+              }, 110);
             }}
             aria-label="Logos de clientes"
-            data-paused={paused}
-            className="clients-track mt-8 grid snap-x snap-mandatory auto-cols-[33.333%] grid-flow-col overflow-x-auto rounded-2xl py-4 [scrollbar-width:none] motion-safe:scroll-smooth lg:auto-cols-[20%]"
+            data-paused={playbackPaused}
+            className="clients-track mt-8 grid snap-x snap-mandatory auto-cols-[33.333%] grid-flow-col overflow-x-auto rounded-2xl py-4 [scrollbar-width:none] lg:auto-cols-[20%]"
           >
             {clients.map(({ logo, name, width, height, fullBleed, purple, nameBelow }, index) => (
               <li key={logo} className="flex snap-start justify-center px-1.5 sm:px-4">
@@ -180,23 +195,25 @@ export function Clients() {
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={client.logo}
-                initial={{ clipPath: "inset(0 0 100% 0)", opacity: 0 }}
-                animate={{ clipPath: "inset(0 0 0% 0)", opacity: 1 }}
-                exit={{ clipPath: "inset(0 0 100% 0)", opacity: 0 }}
-                transition={{ duration: reducedMotion ? 0 : 0.3, ease: [0.4, 0, 0.2, 1] }}
+                initial={{ height: 0 }}
+                animate={{ height: "auto" }}
+                exit={{ height: 0 }}
+                transition={{ duration: reducedMotion ? 0 : 0.44, ease: [0.45, 0, 0.25, 1] }}
                 style={{ "--client-anchor": `${anchor}cqw` } as CSSProperties}
-                className="client-message relative col-start-1 row-start-1 self-start pt-3"
+                className="client-message relative col-start-1 row-start-1 self-start overflow-hidden"
               >
-                <span aria-hidden="true" className="client-message-tail absolute top-1.5 size-4 rotate-45 border-l border-t border-violet-200 bg-white" />
-                <div className="rounded-2xl border border-violet-200 bg-white px-5 py-3 text-brand">
-                  <p className="font-display font-bold">{client.name}</p>
-                  <p className="mt-1 text-sm text-slate-600">{client.description}</p>
-                  <a
-                    href={client.href ?? wa(`Hola, quisiera información sobre ${client.name}.`)}
-                    className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
-                  >
-                    {client.href ? "Ver sitio" : "Consultar por WhatsApp"} →
-                  </a>
+                <div className="relative pt-3">
+                  <span aria-hidden="true" className="client-message-tail absolute top-1.5 size-4 rotate-45 border-l border-t border-violet-200 bg-white" />
+                  <div className="rounded-2xl border border-violet-200 bg-white px-5 py-3 text-brand">
+                    <p className="font-display font-bold">{client.name}</p>
+                    <p className="mt-1 text-sm text-slate-600">{client.description}</p>
+                    <a
+                      href={client.href ?? wa(`Hola, quisiera información sobre ${client.name}.`)}
+                      className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
+                    >
+                      {client.href ? "Ver sitio" : "Consultar por WhatsApp"} →
+                    </a>
+                  </div>
                 </div>
               </motion.div>
             </AnimatePresence>
@@ -220,12 +237,15 @@ export function Clients() {
           ))}
           <button
             type="button"
-            aria-label={paused ? "Reanudar carrusel" : "Pausar carrusel"}
+            aria-label={playbackPaused ? "Reanudar carrusel" : "Pausar carrusel"}
             aria-controls="clientes-carrusel"
-            onClick={() => setPaused(!paused)}
-            className="inline-flex size-11 items-center justify-center rounded-full border border-violet-200 bg-white text-brand transition-colors hover:border-primary hover:bg-primary hover:text-white motion-reduce:hidden"
+            onClick={() => {
+              if (playbackPaused) setAllowReducedMotionAdvance(true);
+              setPaused(!playbackPaused);
+            }}
+            className="inline-flex size-11 items-center justify-center rounded-full border border-violet-200 bg-white text-brand transition-colors hover:border-primary hover:bg-primary hover:text-white"
           >
-            {paused ? <Play className="size-5" aria-hidden="true" /> : <Pause className="size-5" aria-hidden="true" />}
+            {playbackPaused ? <Play className="size-5" aria-hidden="true" /> : <Pause className="size-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
