@@ -344,3 +344,24 @@ header .nav-disclosure-panel :where(a, button):focus-visible {
     animation-play-state: paused;
   }
 }
+
+.client-message {
+  --message-start: clamp(
+    0px,
+    calc(var(--client-anchor) - var(--message-width) / 2),
+    calc(100cqw - var(--message-width))
+  );
+  --message-width: 100cqw;
+  width: var(--message-width);
+  margin-left: var(--message-start);
+}
+
+.client-message-tail {
+  left: clamp(1rem, calc(var(--client-anchor) - var(--message-start) - 0.5rem), calc(100% - 2rem));
+}
+
+@media (min-width: 640px) {
+  .client-message {
+    --message-width: min(100cqw, 23rem);
+  }
+}
